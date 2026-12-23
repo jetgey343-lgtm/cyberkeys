@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberKeys — Магазин видеоигр</title>
+<style>
+  :root {
+    --bg: #0b0d13;
+    --card: #151822;
+    --border: #252a3a;
+    --accent: #7c3aed;
+    --accent-hover: #9333ea;
+    --green: #10b981;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); }
+  header {
+    background: rgba(11, 13, 19, 0.92);
+    backdrop-filter: blur(8px);
+    padding: 16px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .logo { font-size: 22px; font-weight: 900; letter-spacing: 1px; }
+  .logo span { color: var(--accent-hover); }
+  .cart-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .cart-btn:hover { background: var(--accent-hover); }
+  .hero {
+    text-align: center;
+    padding: 40px 20px 20px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .hero h1 { font-size: 32px; margin-bottom: 8px; }
+  .hero p { color: var(--muted); font-size: 15px; }
+  .controls {
+    max-width: 1140px;
+    margin: 20px auto;
+    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters button {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .filters button.active, .filters button:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .search {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    width: 250px;
+    outline: none;
+  }
+  .grid {
+    max-width: 1140px;
+    margin: 0 auto 60px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .poster {
+    height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    text-align: center;
+    position: relative;
+  }
+  .poster-icon { font-size: 42px; margin-bottom: 6px; }
+  .poster-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.55);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .info { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; }
+  .title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; flex-grow: 1; }
+  .bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .price { font-size: 19px; font-weight: 800; color: var(--green); }
+  .add-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .add-btn:hover { background: var(--accent-hover); }
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 440px;
+    padding: 22px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .close { background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; }
+  .cart-list { max-height: 210px; overflow-y: auto; margin-bottom: 14px; }
+  .cart-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .del { background: none; border: none; color: #ef4444; cursor: pointer; margin-left: 8px; font-weight: bold; }
+  .total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+  .input {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: #fff;
+  }
+  .checkout-btn {
+    width: 100%;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CYBER<span>KEYS</span></div>
+  <button class="cart-btn" onclick="openCart()">🛒 Корзина (<span id="count">0</span>)</button>
+</header>
+
+<div class="hero">
+  <h1>Цифровые ключи и пополнение игр</h1>
+  <p>Мгновенная доставка ключей Steam, PlayStation, Xbox и внутриигровой валюты</p>
+</div>
+
+<div class="controls">
+  <div class="filters">
+    <button class="active" onclick="setFilter('all', this)">Все</button>
+    <button onclick="setFilter('PC', this)">PC (Steam)</button>
+    <button onclick="setFilter('PS5', this)">PlayStation</button>
+    <button onclick="setFilter('Xbox', this)">Xbox</button>
+  </div>
+  <input class="search" id="searchInput" type="text" placeholder="Поиск игры..." oninput="render()">
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Оформление заказа</h3>
+      <button class="close" onclick="closeCart()">&times;</button>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="total"><span>Итого:</span><span id="total">0 BYN</span></div>
+    <label style="font-size:13px;color:#94a3b8;">Ваш Telegram (@ник) или Email для отправки ключа:</label>
+    <input class="input" id="contact" type="text" placeholder="@username или mail@example.com">
+    <button class="checkout-btn" onclick="pay()">Оформить заказ</button>
+  </div>
+</div>
+
+<script>
+const items = [
+  { id: 1, title: "Cyberpunk 2077", plat: "PC", price: 65, desc: "Ключ активации Steam. Открытый мир Найт-Сити.", bg: "linear-gradient(135deg,#eab308,#e11d48)", icon: "🦾" },
+  { id: 2, title: "God of War Ragnarök", plat: "PS5", price: 115, desc: "Цифровой код для PlayStation 5. Полная русская озвучка.", bg: "linear-gradient(135deg,#1d4ed8,#06b6d4)", icon: "🪓" },
+  { id: 3, title: "Forza Horizon 5", plat: "Xbox", price: 75, desc: "Гонки по Мексике. Ключ для Xbox Series X|S и ПК.", bg: "linear-gradient(135deg,#db2777,#f97316)", icon: "🏎️" },
+  { id: 4, title: "CS2 Prime Status", plat: "PC", price: 49, desc: "Официальное улучшение аккаунта Steam до Prime.", bg: "linear-gradient(135deg,#ea580c,#1e293b)", icon: "🎯" },
+  { id: 5, title: "The Witcher 3: Complete", plat: "PC", price: 35, desc: "Игра года со всеми сюжетными дополнениями.", bg: "linear-gradient(135deg,#991b1b,#450a0a)", icon: "⚔️" },
+  { id: 6, title: "Spider-Man 2", plat: "PS5", price: 120, desc: "Эксклюзив PlayStation 5 про Питера Паркера и Майлза.", bg: "linear-gradient(135deg,#dc2626,#1e3a8a)", icon: "🕷️" },
+  { id: 7, title: "Minecraft Java & Bedrock", plat: "PC", price: 55, desc: "Официальный ключ активации для ПК без региональных ограничений.", bg: "linear-gradient(135deg,#15803d,#65a30d)", icon: "⛏️" },
+  { id: 8, title: "GTA V: Premium Edition", plat: "Xbox", price: 45, desc: "Сюжетный режим + GTA Online и стартовый набор.", bg: "linear-gradient(135deg,#047857,#0f172a)", icon: "💵" }
+];
+
+let filter = 'all';
+let cart = [];
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function render() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const list = items.filter(i => (filter === 'all' || i.plat === filter) && i.title.toLowerCase().includes(q));
+  document.getElementById('grid').innerHTML = list.map(i => `
+    <div class="card">
+      <div class="poster" style="background:${i.bg}">
+        <span class="poster-tag">${i.plat}</span>
+        <div class="poster-icon">${i.icon}</div>
+      </div>
+      <div class="info">
+        <div class="title">${i.title}</div>
+        <div class="desc">${i.desc}</div>
+        <div class="bottom">
+          <div class="price">${i.price} BYN</div>
+          <button class="add-btn" onclick="add(${i.id})">В корзину</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function add(id) {
+  cart.push(items.find(i => i.id === id));
+  document.getElementById('count').innerText = cart.length;
+}
+
+function del(idx) {
+  cart.splice(idx, 1);
+  document.getElementById('count').innerText = cart.length;
+  updateCart();
+}
+
+function updateCart() {
+  const box = document.getElementById('cartList');
+  if (!cart.length) {
+    box.innerHTML = '<p style="color:#94a3b8;font-size:14px;">Корзина пока пуста</p>';
+    document.getElementById('total').innerText = '0 BYN';
+    return;
+  }
+  let sum = 0;
+  box.innerHTML = cart.map((c, idx) => {
+    sum += c.price;
